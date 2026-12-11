@@ -1,0 +1,26 @@
+[
+  {
+    "id": "INC-101",
+    "title": "Database connection failure",
+    "text": "Database connection pool exhausted. Runbook: inspect pool utilization and connection errors; escalate to database team.",
+    "service": "database",
+    "impact": "critical",
+    "alerts": 4
+  },
+  {
+    "id": "INC-102",
+    "title": "API latency",
+    "text": "Runbook: inspect latency metrics and recent deployments; escalate to backend team.",
+    "service": "api",
+    "impact": "degraded",
+    "alerts": 3
+  },
+  {
+    "id": "INC-103",
+    "title": "Disk warning",
+    "text": "Runbook: inspect disk usage and retention policy; escalate to infrastructure team.",
+    "service": "storage",
+    "impact": "warning",
+    "alerts": 2
+  }
+]
