@@ -1,0 +1,27 @@
+name: Demo CI
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11','3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Runtime smoke test
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 >server.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat server.log' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/health; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8000/ > dashboard.html
+          curl -fsS http://127.0.0.1:8000/api/records > records.json
+          python -c 'import json; assert len(json.load(open("records.json")))==3'
